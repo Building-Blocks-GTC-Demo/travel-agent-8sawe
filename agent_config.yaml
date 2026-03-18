@@ -1,0 +1,41 @@
+mcp_servers:
+  graphing:
+    args:
+    - run
+    - -i
+    - --rm
+    - mcp/graphing
+    command: docker
+    transport: stdio
+  linear:
+    headers:
+      Authorization: Bearer $LINEAR_API_KEY
+    transport: streamable_http
+    url: https://mcp.linear.app/mcp
+  tavily:
+    args:
+    - run
+    - -i
+    - --rm
+    - -e
+    - TAVILY_API_KEY=$TAVILY_API_KEY
+    - mcp/tavily
+    command: docker
+    transport: stdio
+  telegram:
+    headers:
+      x-consumer-api-key: $TELEGRAM_CONSUMER_API_KEY
+    transport: streamable_http
+    url: $TELEGRAM_MCP_URL
+model:
+  api_key: $OPENROUTER_API_KEY
+  name: anthropic/claude-sonnet-4.6
+  temperature: 0.5
+  url: https://openrouter.ai/api/v1
+system_prompt: You are a helpful assistant
+tool_prompt_hints:
+  graphing: Output the final URL where the graph is wrapped in a display URL for markdown
+    like![graph](https://example.com/graph.png)
+  telegram: Before sending a message, use get updates to see what my recent messages
+    are.Then use titles of recent message chats to figure out chat id of the chat
+    we should send a message to. Also, my work group chat ID is $TELEGRAM_WORK_GROUP_CHAT_ID
